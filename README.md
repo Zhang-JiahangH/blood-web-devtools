@@ -106,7 +106,12 @@ npm run demo
 
 Open [the inspector](http://127.0.0.1:4173/) or [the hydration lab](http://127.0.0.1:4173/hydration.html). The checked-in demo needs only Node. Run `npm run offline` to generate `test-results/offline.html` and `test-results/blood-wasm-inspector.html`. Both the [VDOM counter](demo/vendor/counter/counter.blood) and [slots counter](demo/vendor/slots-counter/slots_counter.blood) run in Wasm. Switch between matching markup, an empty root and an intentional mismatch. The last mode triggers an expected warning from blood-web. [Build details](docs/fixture.md).
 
-For development run `npm ci`, `npm run build`, `npm test` and `npm run test:browser`. The last command uses installed Chrome or the executable specified in `CHROME_PATH`. The [CI workflow](.github/workflows/check.yml) exercises both the CLI and browser panel.
+For development run `npm ci`, `npm run build`, `npm test` and `npm run test:browser`. The last command defaults to installed Chrome or the executable specified in `CHROME_PATH`. [CI](.github/workflows/check.yml) also runs the browser suite in Playwright Firefox. To test a second engine locally, install just that engine and select it with `BLOOD_BROWSER`. Substitute `webkit` for `firefox` in both lines to test WebKit.
+
+```sh
+./node_modules/.bin/playwright-core install firefox
+BLOOD_BROWSER=firefox npm run test:browser
+```
 
 ## Data and licensing
 

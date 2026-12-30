@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
-import {chromium} from 'playwright-core';
+import {launch,disconnect,engine} from './engine.js';
 import {serve} from '../scripts/serve.js';
 import {checkReport} from '../src/report.js';
 
 await mkdir('test-results', {recursive:true});
-const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
+const browser = await launch();
+console.log(engine, browser.version());
 const {server, url} = await serve();
 try {
   const page = await browser.newPage({viewport:{width:1310,height:760}, deviceScaleFactor:1});
@@ -102,7 +103,7 @@ try {
   assert.equal((await snapshot()).islands.length,2);
   await page.evaluate(() => window.BloodWebDevtools.destroy());
   const standalone = new URL('../test-results/offline.html',import.meta.url);
-  await page.context().setOffline(true);
+  await disconnect(page);
   await page.goto(standalone.href);
   await page.getByText('1 / 1 ready').waitFor();
   assert.equal((await snapshot()).totals.lastWasmBytes,78991);
@@ -116,7 +117,7 @@ try {
   await button('Increment').click();
   assert.equal(await page.locator('.counter__val').innerText(),'1');
   assert.deepEqual(errors, []);
-  console.log('Chrome · real Blood island and panel checks passed');
+  console.log(engine, '· real Blood island and panel checks passed');
 } finally {
   await browser.close();
   server.close();

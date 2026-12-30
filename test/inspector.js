@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {chromium} from 'playwright-core';
+import {launch,disconnect,engine} from './engine.js';
 import {serve} from '../scripts/serve.js';
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
+const browser = await launch();
+console.log(engine, browser.version());
 const {server,url} = await serve();
 const fixture = (name,hex) => ({name,mimeType:'application/wasm',buffer:Buffer.from(hex,'hex')});
 const blank = fixture('private-name.wasm','0061736d01000000');
@@ -109,7 +110,7 @@ try {
   await $('#clear').click();
   assert.equal(await $('#empty').isVisible(),true);
   assert.deepEqual(network,[]);
-  await page.context().setOffline(true);
+  await disconnect(page);
   await page.goto(new URL('../test-results/blood-wasm-inspector.html',import.meta.url).href);
   await ready();
   assert.match(await $('#delta').innerText(),/-75.6%/);
@@ -134,7 +135,7 @@ try {
   assert.match(await $('#checks').innerText(),/1 potentially breaking/);
   assert.deepEqual(network,[]);
   assert.deepEqual(failures,[]);
-  console.log('Chrome · Wasm diff, files, downloads, drag, offline, EN/中文 and no upload passed');
+  console.log(engine, '· Wasm diff, files, downloads, drag, offline, EN/中文 and no upload passed');
 } finally {
   await browser.close();
   server.close();

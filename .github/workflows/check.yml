@@ -23,3 +23,7 @@ jobs:
       - run: node cli.js --compare demo/vendor/counter.wasm demo/vendor/slots-counter.wasm --max-increase 0
       - run: npm run test:browser
       - run: npm pack --dry-run
+      - name: Test the same build in Firefox
+        run: |
+          ./node_modules/.bin/playwright-core install firefox
+          BLOOD_BROWSER=firefox npm run test:browser

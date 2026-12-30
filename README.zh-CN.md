@@ -65,6 +65,8 @@ npx blood-web-devtools --site ./dist --max-gzip 40000
 
 克隆仓库后执行 `npm run demo`，打开 [检查器](http://127.0.0.1:4173/) 或 [组件实验室](http://127.0.0.1:4173/hydration.html)。点击加减按钮，观察 Wasm 输出的更新指令。用 `npm run offline` 生成可双击打开的 `test-results/offline.html` 和 `test-results/blood-wasm-inspector.html`。参见 [重新编译计数器](docs/fixture.md) 和 [开发测试说明](README.md)。
 
+本地运行 `npm ci` 后，`npm run test:browser` 默认使用 Chrome。另一个可选项是用 `./node_modules/.bin/playwright-core install firefox` 安装测试浏览器，再执行 `BLOOD_BROWSER=firefox npm run test:browser`。两处都改成 `webkit` 即可测试 WebKit。
+
 面板仅用于开发环境。它启用框架的跟踪开关，页面上的其他监听器仍可能看到原始事件。导出的 JSON 省略 URL、响应正文、SSE 数据、初始参数和编译日志，保留组件名。分享前请核对组件名。工具不发送遥测数据。
 
 代码按 [MIT 协议](LICENSE) 发布。示例运行时和计数器的版权归 [Anomaly](demo/vendor/LICENSE) 所有。
