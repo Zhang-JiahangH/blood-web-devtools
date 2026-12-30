@@ -1,19 +1,27 @@
 # Blood Web Devtools
 
-[简体中文](README.zh-CN.md) · [Browser demo source](index.html) · [Rebuild the example](docs/fixture.md)
+[Open the Wasm inspector](https://zhang-jiahangh.github.io/blood-web-devtools/) · [Run the counters](https://zhang-jiahangh.github.io/blood-web-devtools/hydration.html) · [Offline downloads](https://github.com/Zhang-JiahangH/blood-web-devtools/releases/latest) · [简体中文](README.zh-CN.md)
 
-Find out **why a Blood island failed to start, rebuilt its HTML, or got too big**. Check a static build in CI, then add one script in development to see the actual DOM patches. The browser panel has no dependencies and needs no browser extension.
+**Will your JavaScript still work with the new Wasm build?** Drop two files into the inspector to see changed signatures, new host imports and the byte cost of each section. Download raw TypeScript declarations or use the same checks in CI. For blood-web islands, add one script to see which HTML survived hydration.
 
-![A real Blood counter alongside the page trace showing seven reused nodes and two 32-byte clicks](docs/demo.png)
+![Two real Blood modules with the same host interface and 59,698 bytes of size difference](docs/inspector.png)
 
 Independent project for [anomalyco/blood-web](https://github.com/anomalyco/blood-web) v4. Tested with [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28) and [blood-web 924c0d0](https://github.com/anomalyco/blood-web/tree/924c0d09f50ba3603a264d2f0c241122f460b25c). Both are experimental. No Blood compiler is required to inspect an existing build.
+
+## Try it in a minute
+
+1. Open the [inspector](https://zhang-jiahangh.github.io/blood-web-devtools/). The two included Blood counters export the same six symbols. In **Sections**, the Code section goes from 76,766 to 18,577 bytes. These are two different implementations. The size difference is specific to these builds.
+2. In **TypeScript**, find the second argument to `bw_call`. Its `i64` handle needs a JavaScript `bigint` such as `0n`. Copy or download the declarations.
+3. Choose **Open Wasm** for one or two files, or replace A or B individually. The first file is the baseline. Switch to **Changes** to check the new host requirements.
+
+The inspector runs in a local Worker and has no upload endpoint. It compiles core modules without instantiating them. It accepts up to 32 MiB per file and limits metadata and processing time. JSON reports contain symbols and section names but omit filenames and raw binaries. Check names before sharing. For offline use, save [blood-wasm-inspector.html](https://github.com/Zhang-JiahangH/blood-web-devtools/releases/latest/download/blood-wasm-inspector.html) and open it directly.
 
 ## Check your build
 
 Use Node.js 20.19+ and install from the tagged GitHub source.
 
 ```sh
-npm install -D https://github.com/Zhang-JiahangH/blood-web-devtools/archive/refs/tags/v0.1.0.tar.gz
+npm install -D https://github.com/Zhang-JiahangH/blood-web-devtools/releases/download/v0.2.0/blood-web-devtools-0.2.0.tgz
 npx blood-web-devtools --site ./dist --max-gzip 40000
 ```
 
@@ -27,17 +35,25 @@ FAIL  "demo/index.html"  1 island(s)
 | What you need | Command |
 | --- | --- |
 | Check a single built island | `npx blood-web-devtools counter.wasm` |
+| Inspect a general Wasm module with JS imports | `npx blood-web-devtools --module sheet.wasm --json` |
+| Catch an interface regression or growth over 1 KiB | `npx blood-web-devtools --compare old.wasm new.wasm --max-increase 1024` |
+| Compare two standalone modules | `npx blood-web-devtools --module --compare a.wasm b.wasm` |
+| Generate raw import/export types | `npx blood-web-devtools --types sheet.wasm > sheet.d.ts` |
 | Set per-module raw and gzip budgets, in bytes | `npx blood-web-devtools *.wasm --max-bytes 150000 --max-gzip 60000` |
 | Get machine-readable results | `npx blood-web-devtools --site ./dist --json` |
 | Catch remounts or failed HTTP requests from an exported recording | `npx blood-web-devtools --trace blood-web-trace.json` |
 
 Exit codes are `0` for a pass, `1` for a failed check and `2` for invalid arguments or unreadable site/report input. Remote assets are skipped with a warning. Size limits apply independently to each local module. Compression results can vary across Node versions.
 
-- **Wasm checks** compile without instantiation. They check zero host imports and the expected kinds for `memory`, `bw_call`, `blood_alloc` and `blood_free`. A pass does not validate function signatures, behavior, or runtime version compatibility. Use this on blood-web browser islands only.
+- **Island checks** require zero host imports, unshared 32-bit `memory` and the v4 function signatures of `bw_call`, `blood_alloc`, `blood_free` and optional `__wasm_call_ctors`. Use `--module` for other core modules. Browser gzip is an estimate. The CLI uses level 9.
+- **Comparison** fails for added or changed imports, removed or changed exports, incomplete metadata or an exceeded budget. An added export or removed import is reported but allowed. Names, kinds, function and tag signatures, memory/table limits and global types are compared. Recursive types, some reference types, memory64 and some initializers are outside the decoder's scope. Changes are conservative review signals. Matching types alone cannot prove behavior or runtime compatibility.
+- **Declarations** describe the Wasm boundary. `i32` could be a pointer, length, flag or number. Check ownership and signedness in the source. Unsupported types fail explicitly. See the [JS integration example](docs/interop.md).
 - **Static checks** read actual HTML. They cannot see JS-created roots, custom bundler mappings or server rewrites. They recognize standard boot/tap filenames and declared motion, host and net chunks. They fail when no static island is found. Use the browser panel for dynamic sites.
 - **Trace checks** expect a recording started before hydration. They fail for missing hydration, eager islands still waiting, reported markup issues, remounts or failed HTTP responses. Waiting lazy islands are allowed.
 
 ## Inspect a running page
+
+![A live Blood counter, seven reused nodes and two 32-byte click patches](docs/demo.png)
 
 Copy [the single script](dist/blood-web-devtools.js) to your dev server, or use the tagged package.
 
@@ -86,7 +102,7 @@ cd blood-web-devtools
 npm run demo
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/). The checked-in demo needs only Node. Run `npm run offline` to generate a self-contained `test-results/offline.html`. The [counter](demo/vendor/counter/counter.blood) runs inside Wasm. Switch between matching markup, an empty root, and an intentional mismatch. The last mode triggers an expected warning from blood-web.
+Open [the inspector](http://127.0.0.1:4173/) or [the hydration lab](http://127.0.0.1:4173/hydration.html). The checked-in demo needs only Node. Run `npm run offline` to generate `test-results/offline.html` and `test-results/blood-wasm-inspector.html`. Both the [VDOM counter](demo/vendor/counter/counter.blood) and [slots counter](demo/vendor/slots-counter/slots_counter.blood) run in Wasm. Switch between matching markup, an empty root and an intentional mismatch. The last mode triggers an expected warning from blood-web. [Build details](docs/fixture.md).
 
 For development run `npm ci`, `npm run build`, `npm test` and `npm run test:browser`. The last command uses installed Chrome or the executable specified in `CHROME_PATH`. The [CI workflow](.github/workflows/check.yml) exercises both the CLI and browser panel.
 

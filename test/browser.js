@@ -15,14 +15,14 @@ try {
   page.on('console', msg => {if (msg.type() === 'error') errors.push(msg.text())});
   const snapshot = () => page.evaluate(() => window.BloodWebDevtools.snapshot());
   const button = (name) => page.getByRole('button',{name,exact:true});
-  const ready = async (mode) => {
-    await page.goto(url + '?mode=' + mode);
+  const ready = async (mode,engine = 'counter') => {
+    await page.goto(url + 'hydration.html?mode=' + mode + '&engine=' + engine);
     await page.locator('[data-bw-hydrated="1"]').waitFor();
     await page.getByText('1 / 1 ready').waitFor();
     const state = await snapshot();
-    console.log(mode, JSON.stringify(state.totals));
+    console.log(engine,mode, JSON.stringify(state.totals));
     assert.equal(state.totals.hydrated, 1);
-    assert.equal(state.totals.lastWasmBytes, (await readFile('demo/vendor/counter.wasm')).length);
+    assert.equal(state.totals.lastWasmBytes, (await readFile('demo/vendor/' + (engine === 'slots' ? 'slots-counter' : 'counter') + '.wasm')).length);
     assert.equal(state.events[0].reason, mode);
     return state;
   };
@@ -63,6 +63,11 @@ try {
   await page.locator('.launcher').click();
   await page.locator('button.island').waitFor();
 
+  for (const mode of ['adopt','mount','remount']) {
+    await ready(mode,'slots');
+    await button('Increment').click();
+    assert.equal(await page.locator('.counter__val').innerText(),'1');
+  }
   const mount = await ready('mount');
   assert.ok(mount.totals.created > 0);
   assert.equal(mount.totals.adopted,0);
@@ -83,7 +88,10 @@ try {
   await page.locator('[data-bw-devtools-panel]').evaluate(n => n.remove());
   await page.addScriptTag({url:url+'dist/blood-web-devtools.js'});
   await page.getByText('1 / 1 ready').waitFor();
+  // A floating panel can cover the control on a narrow screen.
+  await button('Minimize').click();
   await button('Increment').click();
+  await page.locator('.launcher').click();
   await page.locator('.trace').first().waitFor();
   await page.evaluate(() => {
     const n = document.createElement('div');
@@ -97,10 +105,16 @@ try {
   await page.context().setOffline(true);
   await page.goto(standalone.href);
   await page.getByText('1 / 1 ready').waitFor();
+  assert.equal((await snapshot()).totals.lastWasmBytes,78991);
   await button('Increment').click();
   assert.equal(await page.locator('.counter__val').innerText(),'1');
   await page.getByRole('link',{name:'Mismatch'}).click();
   await page.getByText(/Compare server HTML/).waitFor();
+  await page.getByRole('link',{name:/Slots/}).click();
+  await page.getByText('1 / 1 ready').waitFor();
+  assert.equal((await snapshot()).totals.lastWasmBytes,19293);
+  await button('Increment').click();
+  assert.equal(await page.locator('.counter__val').innerText(),'1');
   assert.deepEqual(errors, []);
   console.log('Chrome · real Blood island and panel checks passed');
 } finally {

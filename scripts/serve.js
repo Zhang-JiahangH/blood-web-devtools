@@ -6,6 +6,10 @@ const root = new URL('../', import.meta.url);
 const files = new Map([
   ['/','text/html; charset=utf-8'],
   ['/index.html','text/html; charset=utf-8'],
+  ['/hydration.html','text/html; charset=utf-8'],
+  ['/inspector/style.css','text/css'],
+  ['/dist/inspector.js','text/javascript'],
+  ['/demo/vendor/slots-counter.wasm','application/wasm'],
   ['/demo/style.css','text/css'],
   ['/dist/blood-web-devtools.js','text/javascript'],
   ['/demo/vendor/counter.wasm','application/wasm'],
