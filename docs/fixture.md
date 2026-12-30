@@ -40,3 +40,7 @@ Workspace {
 - With matching HTML the runtime recorded one adopted template and zero created nodes. Empty markup created one template. A wrong tag caused a remount. The two implementations count operations at different levels.
 
 These measurements describe the examples only. Inspect the source of the [runtime](https://github.com/anomalyco/blood-web/blob/924c0d09f50ba3603a264d2f0c241122f460b25c/js/blood-core.js) and [network events](https://github.com/anomalyco/blood-web/blob/924c0d09f50ba3603a264d2f0c241122f460b25c/js/blood-net.js) when updating the integration.
+
+## Compatibility check
+
+Recompiling both counters from [blood-web 35f0f90](https://github.com/anomalyco/blood-web/tree/35f0f90ccf02c1cb8af679c9c0a38637caad9256) with the same toolchain yielded the same two SHA-256 values. Replacing the boot, host, motion and net chunks in an isolated copy of this demo passed the Chrome hydration tests for matching, blank and mismatched HTML. This checks the two examples only. The published demo remains pinned to 924c0d0.

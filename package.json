@@ -1,6 +1,6 @@
 {
   "name": "blood-web-devtools",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Check blood-web builds in CI and inspect Wasm islands, hydration and DOM patches in your browser.",
   "type": "module",
   "license": "MIT",

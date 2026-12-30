@@ -1,0 +1,7 @@
+Package {
+    name: "duration64"
+    src: "."
+    entry: "duration64.duration_ms"
+    caps: []
+    ffi: Ffi { symbols: ["duration_ms"] }
+}

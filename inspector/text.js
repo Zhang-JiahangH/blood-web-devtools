@@ -1,4 +1,9 @@
 const copy = {
+  duration:['EXAMPLE  /  Blood 0.0.28 · i32 and i64','示例  /  Blood 0.0.28 的 i32 和 i64'],
+  showCounters:['Compare two counters →','比较两种计数器 →'],
+  showDuration:['Try a breaking change →','试试不兼容的改动 →'],
+  lesson64:['Same export name, different JS call. A accepts duration_ms(10, 35). In B, passing numbers throws a TypeError. Use duration_ms(10n, 35n) to get 25n.','导出名相同，JS 调用方式变了。A 接受 duration_ms(10, 35)。B 传入普通数字会触发 TypeError，改用 duration_ms(10n, 35n) 才会得到 25n。'],
+  lesson32:['Switching back to i32 changes both parameters and the return value. B accepts duration_ms(10, 35) and returns the number 25.','切回 i32 后，两个参数和返回值都变了。B 接受 duration_ms(10, 35)，返回普通数字 25。'],
   sample:['Example','示例'],changedOne:['interface change','处接口变更'],
   lab: ['Hydration lab','组件实验室'], title: ['Wasm inspector','Wasm 检查器'],
   intro: ['Compare two builds or inspect one .wasm file. Files stay in your browser.','比较两个构建版本，也可以单独检查一个 .wasm 文件。全程在浏览器本地处理。'],

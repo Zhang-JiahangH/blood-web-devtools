@@ -10,6 +10,8 @@ Independent project for [anomalyco/blood-web](https://github.com/anomalyco/blood
 
 ## Try it in a minute
 
+[Try a breaking change](https://zhang-jiahangh.github.io/blood-web-devtools/?example=bigint&lang=en). Two real Blood builds differ by just 6 bytes. Both export `duration_ms`, but the new one takes `bigint` values. See the changed parameter and return types in **Changes**. The [JS example](docs/interop.md#same-export-different-js-call) shows why the old call fails.
+
 1. Open the [inspector](https://zhang-jiahangh.github.io/blood-web-devtools/). The two included Blood counters export the same six symbols. In **Sections**, the Code section goes from 76,766 to 18,577 bytes. These are two different implementations. The size difference is specific to these builds.
 2. In **TypeScript**, find the second argument to `bw_call`. Its `i64` handle needs a JavaScript `bigint` such as `0n`. Copy or download the declarations.
 3. Choose **Open Wasm** for one or two files, or replace A or B individually. The first file is the baseline. Switch to **Changes** to check the new host requirements.
@@ -21,7 +23,7 @@ The inspector runs in a local Worker and has no upload endpoint. It compiles cor
 Use Node.js 20.19+ and install from the tagged GitHub source.
 
 ```sh
-npm install -D https://github.com/Zhang-JiahangH/blood-web-devtools/releases/download/v0.2.0/blood-web-devtools-0.2.0.tgz
+npm install -D https://github.com/Zhang-JiahangH/blood-web-devtools/releases/download/v0.2.1/blood-web-devtools-0.2.1.tgz
 npx blood-web-devtools --site ./dist --max-gzip 40000
 ```
 

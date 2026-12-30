@@ -1,12 +1,15 @@
 import counter from '../demo/vendor/counter.wasm';
 import slots from '../demo/vendor/slots-counter.wasm';
+import duration32 from '../demo/interop/duration32.wasm';
+import duration64 from '../demo/interop/duration64.wasm';
 import {compareInterfaces} from '../src/abi.js';
 import {islandProblems} from '../src/wasm.js';
 import {inspect} from './analyze.js';
 import {t, setLanguage} from './text.js';
 import {$,drawSlots,drawChart,drawChecks,drawDetails} from './view.js';
 
-let chinese = navigator.language.toLowerCase().startsWith('zh');
+const query = new URLSearchParams(location.search);
+let chinese = query.get('lang') === 'zh' || (query.get('lang') !== 'en' && navigator.language.toLowerCase().startsWith('zh'));
 let side = 'current', tab = 'symbols', gzip = false;
 let pair = {base:null,current:null};
 let pending, error, diff, declarations;
@@ -39,7 +42,7 @@ function replaceFiles(next, focus) {
   reset();
   pair = next;
   side = pair[focus] ? focus : pair.current ? 'current' : 'base';
-  tab = 'symbols';
+  tab = pair.base?.example && pair.current?.example && pair.base.name.startsWith('duration') ? 'changes' : 'symbols';
   $('search').value = '';
   diff = pair.base && pair.current ? compareInterfaces(pair.base.report,pair.current.report) : null;
   render();
@@ -77,7 +80,8 @@ async function load(files, target) {
   }
 }
 function loadExamples() {
-  load([example('counter.wasm',counter),example('slots-counter.wasm',slots)]);
+  if (query.get('example') === 'bigint') load([example('duration32.wasm',duration32),example('duration64.wasm',duration64)]);
+  else load([example('counter.wasm',counter),example('slots-counter.wasm',slots)]);
 }
 
 let destination;

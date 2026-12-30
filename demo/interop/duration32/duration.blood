@@ -1,0 +1,7 @@
+namespace duration32
+
+/// The exported name is stable. Changing integer width changes the JS contract.
+@export("duration_ms")
+pub fn duration_ms(start: i32, finish: i32) -> i32 {
+    finish - start
+}

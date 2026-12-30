@@ -18,7 +18,15 @@ const qualified = s => s.module === undefined ? s.name : s.module + '.' + s.name
 const shortName = value => value.length > 260 ? value.slice(0,257) + '…' : value;
 
 export function drawSlots(pair, pending, error) {
-  $('source').textContent = t(pending ? 'waiting' : pair.base?.example && pair.current?.example ? 'demo' : 'user');
+  const demo = pair.base?.example && pair.current?.example;
+  const duration = demo && pair.base.name.startsWith('duration');
+  const lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en';
+  $('source').textContent = t(pending ? 'waiting' : duration ? 'duration' : demo ? 'demo' : 'user');
+  $('demoSwitch').hidden = !demo || pending;
+  $('demoSwitch').href = '?example=' + (duration ? 'counters' : 'bigint') + '&lang=' + lang;
+  $('demoSwitch').textContent = t(duration ? 'showCounters' : 'showDuration');
+  $('lesson').hidden = !duration;
+  $('lesson').textContent = duration ? t(pair.current.name === 'duration64.wasm' ? 'lesson64' : 'lesson32') : '';
   $('alert').hidden = !error;
   $('alert').textContent = error ? t(error) : '';
   const empty = !(pair.base || pair.current);

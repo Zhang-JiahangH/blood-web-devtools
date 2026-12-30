@@ -1,6 +1,6 @@
 # Blood Web Devtools
 
-[在线检查器](https://zhang-jiahangh.github.io/blood-web-devtools/) · [运行计数器](https://zhang-jiahangh.github.io/blood-web-devtools/hydration.html) · [离线下载](https://github.com/Zhang-JiahangH/blood-web-devtools/releases/latest) · [English](README.md)
+[在线检查器](https://zhang-jiahangh.github.io/blood-web-devtools/?lang=zh) · [运行计数器](https://zhang-jiahangh.github.io/blood-web-devtools/hydration.html) · [离线下载](https://github.com/Zhang-JiahangH/blood-web-devtools/releases/latest) · [English](README.md)
 
 **升级 Wasm 后，原来的 JS 还能照常调用吗？** 拖入两份构建产物，检查新增导入、移除导出、签名变化和各分段体积。也能为单个文件生成 TypeScript 声明，或给 blood-web 页面加上调试面板，定位 HTML 被重建的原因。
 
@@ -9,6 +9,8 @@
 独立开源项目，针对 [blood-web v4](https://github.com/anomalyco/blood-web/tree/924c0d09f50ba3603a264d2f0c241122f460b25c)。示例由 [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28) 编译。检查现成的产物不需要安装编译器。
 
 ## 一分钟体验
+
+[试试不兼容的改动](https://zhang-jiahangh.github.io/blood-web-devtools/?example=bigint&lang=zh)。这两个 Blood 模块的大小只差 6 字节，都导出 `duration_ms`。新版把参数和返回值从 `i32` 改成 `i64`。原先的 `duration_ms(10, 35)` 会报错，改用 `duration_ms(10n, 35n)` 即可。附 [源码和复现步骤](docs/interop.md#same-export-different-js-call)。
 
 1. 打开检查器。内置的两个官方计数器有相同的六项导出。查看“二进制分段”，Code 部分从 76,766 字节降到 18,577 字节。这两个示例采用不同的 UI 实现，不能由此推断其他项目的性能。
 2. 打开 TypeScript 视图。`bw_call` 的第二个参数是 `i64`，JS 需要传 `0n` 这样的 `bigint`。支持复制或下载声明。
@@ -21,7 +23,7 @@
 在 Node.js 20.19 及以上版本中直接从 GitHub 安装。
 
 ```sh
-npm install -D https://github.com/Zhang-JiahangH/blood-web-devtools/releases/download/v0.2.0/blood-web-devtools-0.2.0.tgz
+npm install -D https://github.com/Zhang-JiahangH/blood-web-devtools/releases/download/v0.2.1/blood-web-devtools-0.2.1.tgz
 npx blood-web-devtools --site ./dist --max-gzip 40000
 ```
 

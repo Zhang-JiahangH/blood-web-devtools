@@ -57,6 +57,23 @@ test('structural inspection leaves a trapping Wasm start function uncalled', () 
   assert.ok(inspectWasm(wasm).sections.some(s=>s.name==='Start'));
 });
 
+test('real Blood i32 and i64 builds keep the same name but change the JS call', () => {
+  const inputs = [32,64].map(n => readFileSync('demo/interop/duration' + n + '.wasm'));
+  const change = checkChange(...inputs);
+  assert.equal(change.diff.bytes,6);
+  assert.equal(change.ok,false);
+  assert.deepEqual(change.diff.changes.map(c => c.name),['duration_ms']);
+  const [old,current] = inputs.map(bytes => {
+    const e = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+    e.__wasm_call_ctors?.();
+    return e.duration_ms;
+  });
+  assert.equal(old(10,35),25);
+  assert.throws(() => current(10,35), TypeError);
+  assert.equal(current(10n,35n),25n);
+  assert.match(typeDeclarations(inspectWasm(inputs[1])),/duration_ms.*arg0: bigint, arg1: bigint.*=> bigint/);
+});
+
 test('a non-function import does not shift re-exported function indices', () => {
   const hex = '0061736d0100000001060160017e017e020e020165016d02000101650166000007050101660000';
   // The imports are e.m (memory) and e.f (function).
