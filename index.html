@@ -3,49 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Blood Web Devtools · Hydration lab</title>
-  <meta name="description" content="Compare reuse, mount and remount on a real Blood Wasm island.">
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./demo/style.css">
-  <script src="./dist/blood-web-devtools.js"></script>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
+  <title>Wasm inspector · Blood Web Devtools</title>
+  <meta name="description" content="Compare two WebAssembly binaries in your browser. See section sizes, changed signatures, new host imports and TypeScript declarations. No uploads.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ed4a31'/%3E%3Cpath d='M4 17h6l3-8 5 15 3-7h7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./inspector/style.css">
+  <script src="./dist/inspector.js" defer></script>
 </head>
 <body>
-  <header class="top">
-    <b><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f44f33"/><path d="M4 17h6l3-8 5 15 3-7h7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg> Blood Web Devtools</b>
-    <a href="https://github.com/Zhang-JiahangH/blood-web-devtools">View source ↗</a>
+  <header class="mast">
+    <a href="./" class="logo" aria-label="Blood Web Devtools"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#eb492e"/><path d="M4 17h6l3-8 5 15 3-7h7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>Blood Web Devtools</a>
+    <nav aria-label="Tools">
+      <a href="./hydration.html" data-t="lab">Hydration lab</a>
+      <a href="https://github.com/Zhang-JiahangH/blood-web-devtools" rel="noreferrer">GitHub ↗</a>
+      <button id="lang" lang="zh-CN">中文</button>
+    </nav>
   </header>
   <main>
-    <article>
-      <div class="kicker">Hydration lab <span>/</span> Blood 0.0.28</div>
-      <h1>Did the HTML<br>survive boot<span>?</span></h1>
-      <p id="explanation">The HTML matches the Blood view. Its nodes stay in place when Wasm takes over.</p>
-      <nav aria-label="Initial markup">
-        <a href="?mode=adopt">Matching HTML</a>
-        <a href="?mode=mount">Empty root</a>
-        <a href="?mode=remount">Mismatch</a>
-      </nav>
-      <div class="example">
-        <div data-bw-island="counter" data-bw-src="./demo/vendor/counter.wasm"><div class="counter"><button class="counter__btn" aria-label="Decrement">-</button><span class="counter__val">0</span><button class="counter__btn" aria-label="Increment">+</button></div></div>
+    <div class="heading">
+      <div>
+        <h1><span data-t="title">Wasm inspector</span><span class="dot">.</span></h1>
+        <p data-t="intro">Compare two builds or inspect a single .wasm file. Files stay in your browser.</p>
       </div>
-      <aside>Click <b>+</b> or <b>−</b> to send an event to Wasm. Watch the DOM patch arrive in the trace.</aside>
-    </article>
-    <div data-bw-devtools-panel></div>
+      <div class="controls">
+        <button class="btn" id="example" data-t="load">Load example</button>
+        <button id="choose" class="btn strong"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13V2m-4 4 4-4 4 4M3 12v5h14v-5"/></svg><span data-t="pick">Open Wasm</span></button>
+        <input type="file" id="pick" hidden accept=".wasm,application/wasm" multiple>
+      </div>
+    </div>
+    <noscript>This local inspector needs JavaScript and WebAssembly.</noscript>
+    <div id="alert" role="alert" hidden></div>
+    <div class="caption">
+      <div id="source" aria-live="polite"></div>
+      <button id="clear" data-t="clear">Clear files</button>
+    </div>
+    <div class="pair" id="pair">
+      <div class="slot" id="base" data-slot="base">
+        <button class="file" id="openBase"><span class="letter">A</span><span class="filebody"><small data-t="base">Baseline</small><b></b></span><span class="size"></span></button>
+        <button class="remove" id="removeBase" aria-label="Remove baseline">×</button>
+      </div>
+      <button id="swap" aria-label="Swap baseline and candidate" title="Swap baseline and candidate"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
+      <div class="slot" id="current" data-slot="current">
+        <button class="file" id="openCurrent"><span class="letter">B</span><span class="filebody"><small data-t="current">Candidate</small><b></b></span><span class="size"></span></button>
+        <button class="remove" id="removeCurrent" aria-label="Remove candidate">×</button>
+      </div>
+    </div>
+    <section id="empty" hidden><b data-t="drop">Drop one or two .wasm files here</b><p data-t="order">For a pair, select the baseline first. Up to 32 MiB each.</p></section>
+    <div id="work" hidden>
+      <section class="summary" aria-label="Module summary">
+        <div class="graph">
+          <div class="graphhead">
+            <span class="label" id="sizeTitle">Module size</span>
+            <div class="toggle"><button id="raw" aria-pressed="true" data-t="raw">Raw</button><button id="gzip" aria-pressed="false">gzip</button></div>
+          </div>
+          <div id="delta"></div>
+          <div class="bars"></div>
+        </div>
+        <div class="status">
+          <div class="label" data-t="contract">Host interface</div>
+          <div id="checks"></div>
+        </div>
+      </section>
+      <section class="details">
+        <div class="bar">
+          <div class="tabs" role="group" aria-label="View">
+            <button data-tab="symbols" data-t="symbols">Interface</button>
+            <button data-tab="changes" data-t="changes">Changes</button>
+            <button data-tab="sections" data-t="sections">Sections</button>
+            <button data-tab="types">TypeScript</button>
+          </div>
+          <button id="report" class="action" data-t="export">Export JSON ↓</button>
+        </div>
+        <div id="tools">
+          <div class="toggle light" id="side"><button data-side="base">A</button><button data-side="current">B</button></div>
+          <input type="search" id="search" placeholder="Filter symbols" aria-label="Filter symbols" autocomplete="off" spellcheck="false">
+          <div class="controls" id="typesActions" hidden><button class="btn" id="copy" data-t="copy">Copy</button><button class="btn" id="saveTypes">.d.ts ↓</button></div>
+          <span id="stats"></span>
+        </div>
+        <div id="result"></div>
+        <div id="footnote"></div>
+      </section>
+    </div>
+    <aside>
+      <details><summary data-t="how">How to read these checks</summary><div id="help"></div></details>
+      <a href="https://github.com/Zhang-JiahangH/blood-web-devtools#check-your-build" data-t="docs" rel="noreferrer">CLI and CI guide ↗</a>
+    </aside>
   </main>
-  <footer><span>Independent developer tool · MIT</span><span>Real counter.wasm · blood-web v4</span></footer>
-  <script>
-    const mode = new URLSearchParams(location.search).get('mode');
-    const root = document.querySelector('[data-bw-island]');
-    const text = document.querySelector('#explanation');
-    if (mode === 'mount') {
-      root.replaceChildren();
-      text.textContent = 'There is no initial HTML inside the island. Wasm creates each node on the first render.';
-    } else if (mode === 'remount') {
-      root.replaceChildren(document.createElement('em'));
-      text.textContent = 'The first tag differs from the Blood view. The runtime discards the old markup and rebuilds the island.';
-    }
-    const selected = ['mount', 'remount'].includes(mode) ? mode : 'adopt';
-    document.querySelector('a[href="?mode=' + selected + '"]').setAttribute('aria-current', 'page');
-  </script>
-  <script type="module" src="./demo/vendor/blood-boot.min.js"></script>
+  <footer><span data-t="foot">Independent project · MIT · No analytics</span><a class="download" href="https://github.com/Zhang-JiahangH/blood-web-devtools/releases/latest/download/blood-wasm-inspector.html" data-t="offline">Download offline inspector ↓</a></footer>
 </body>
 </html>

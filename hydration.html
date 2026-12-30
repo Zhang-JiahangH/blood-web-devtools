@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Blood Web Devtools · Hydration lab</title>
+  <meta name="description" content="Compare reuse, mount and remount on a real Blood Wasm island.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./demo/style.css">
+  <script src="./dist/blood-web-devtools.js"></script>
+</head>
+<body>
+  <header class="top">
+    <b><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f44f33"/><path d="M4 17h6l3-8 5 15 3-7h7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg> Blood Web Devtools</b>
+    <div class="links"><a href="./">Wasm inspector</a><a href="https://github.com/Zhang-JiahangH/blood-web-devtools">GitHub ↗</a></div>
+  </header>
+  <main>
+    <article>
+      <div class="kicker">Hydration lab <span>/</span> Blood 0.0.28</div>
+      <h1>Did the HTML<br>survive boot<span>?</span></h1>
+      <p id="explanation">The HTML matches the Blood view. Its nodes stay in place when Wasm takes over.</p>
+      <nav aria-label="Blood implementation">
+        <a href="?engine=counter">VDOM · 79 kB</a>
+        <a href="?engine=slots">Slots · 19 kB</a>
+      </nav>
+      <nav aria-label="Initial markup">
+        <a href="?mode=adopt">Matching HTML</a>
+        <a href="?mode=mount">Empty root</a>
+        <a href="?mode=remount">Mismatch</a>
+      </nav>
+      <div class="example">
+        <div data-bw-island="counter" data-bw-src="./demo/vendor/counter.wasm"><div class="counter"><button class="counter__btn" aria-label="Decrement">-</button><span class="counter__val">0</span><button class="counter__btn" aria-label="Increment">+</button></div></div>
+      </div>
+      <aside>Click <b>+</b> or <b>−</b> to send an event to Wasm. Watch the DOM patch arrive in the trace.</aside>
+    </article>
+    <div data-bw-devtools-panel></div>
+  </main>
+  <footer><span>Independent developer tool · MIT</span><span id="variant">counter.wasm · blood-web v4</span></footer>
+  <script>
+    const query = new URLSearchParams(location.search);
+    const mode = query.get('mode');
+    const engine = query.get('engine') === 'slots' ? 'slots' : 'counter';
+    const root = document.querySelector('[data-bw-island]');
+    const text = document.querySelector('#explanation');
+    if (engine === 'slots') {
+      root.dataset.bwIsland = 'slots-counter';
+      root.dataset.bwSrc = './demo/vendor/slots-counter.wasm';
+      document.querySelector('#variant').textContent = 'slots-counter.wasm · blood-web v4';
+    }
+    if (mode === 'mount') {
+      root.replaceChildren();
+      text.textContent = 'There is no initial HTML inside the island. Wasm creates each node on the first render.';
+    } else if (mode === 'remount') {
+      root.replaceChildren(document.createElement('em'));
+      text.textContent = 'The first tag differs from the Blood view. The runtime discards the old markup and rebuilds the island.';
+    }
+    const selected = ['mount', 'remount'].includes(mode) ? mode : 'adopt';
+    document.querySelector('a[href="?mode=' + selected + '"]').setAttribute('aria-current', 'page');
+    document.querySelector('a[href="?engine=' + engine + '"]').setAttribute('aria-current', 'page');
+    for (const link of document.querySelectorAll('a[href^="?mode="]')) link.href += '&engine=' + engine;
+    for (const link of document.querySelectorAll('a[href^="?engine="]')) link.href += '&mode=' + selected;
+  </script>
+  <script type="module" src="./demo/vendor/blood-boot.min.js"></script>
+</body>
+</html>
