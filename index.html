@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Blood Web Devtools · Hydration lab</title>
+  <meta name="description" content="Compare reuse, mount and remount on a real Blood Wasm island.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./demo/style.css">
+  <script src="./dist/blood-web-devtools.js"></script>
+</head>
+<body>
+  <header class="top">
+    <b><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f44f33"/><path d="M4 17h6l3-8 5 15 3-7h7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg> Blood Web Devtools</b>
+    <a href="https://github.com/Zhang-JiahangH/blood-web-devtools">View source ↗</a>
+  </header>
+  <main>
+    <article>
+      <div class="kicker">Hydration lab <span>/</span> Blood 0.0.28</div>
+      <h1>Did the HTML<br>survive boot<span>?</span></h1>
+      <p id="explanation">The HTML matches the Blood view. Its nodes stay in place when Wasm takes over.</p>
+      <nav aria-label="Initial markup">
+        <a href="?mode=adopt">Matching HTML</a>
+        <a href="?mode=mount">Empty root</a>
+        <a href="?mode=remount">Mismatch</a>
+      </nav>
+      <div class="example">
+        <div data-bw-island="counter" data-bw-src="./demo/vendor/counter.wasm"><div class="counter"><button class="counter__btn" aria-label="Decrement">-</button><span class="counter__val">0</span><button class="counter__btn" aria-label="Increment">+</button></div></div>
+      </div>
+      <aside>Click <b>+</b> or <b>−</b> to send an event to Wasm. Watch the DOM patch arrive in the trace.</aside>
+    </article>
+    <div data-bw-devtools-panel></div>
+  </main>
+  <footer><span>Independent developer tool · MIT</span><span>Real counter.wasm · blood-web v4</span></footer>
+  <script>
+    const mode = new URLSearchParams(location.search).get('mode');
+    const root = document.querySelector('[data-bw-island]');
+    const text = document.querySelector('#explanation');
+    if (mode === 'mount') {
+      root.replaceChildren();
+      text.textContent = 'There is no initial HTML inside the island. Wasm creates each node on the first render.';
+    } else if (mode === 'remount') {
+      root.replaceChildren(document.createElement('em'));
+      text.textContent = 'The first tag differs from the Blood view. The runtime discards the old markup and rebuilds the island.';
+    }
+    const selected = ['mount', 'remount'].includes(mode) ? mode : 'adopt';
+    document.querySelector('a[href="?mode=' + selected + '"]').setAttribute('aria-current', 'page');
+  </script>
+  <script type="module" src="./demo/vendor/blood-boot.min.js"></script>
+</body>
+</html>

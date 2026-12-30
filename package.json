@@ -1,0 +1,59 @@
+{
+  "name": "blood-web-devtools",
+  "version": "0.1.0",
+  "description": "Check blood-web builds in CI and inspect Wasm islands, hydration and DOM patches in your browser.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "blood",
+    "blood-lang",
+    "blood-web",
+    "devtools",
+    "webassembly",
+    "wasm",
+    "hydration",
+    "islands"
+  ],
+  "files": [
+    "dist/blood-web-devtools.js",
+    "src/check.js",
+    "src/site.js",
+    "src/report.js",
+    "src/recorder.js",
+    "cli.js",
+    "README.zh-CN.md"
+  ],
+  "bin": {
+    "blood-web-devtools": "./cli.js"
+  },
+  "exports": {
+    ".": "./dist/blood-web-devtools.js",
+    "./check": "./src/check.js"
+  },
+  "scripts": {
+    "build": "esbuild src/browser.js --bundle --loader:.css=text --format=iife --target=es2020 --minify --legal-comments=inline --outfile=dist/blood-web-devtools.js",
+    "demo": "node scripts/serve.js",
+    "offline": "node scripts/offline.js",
+    "test": "node --test test/*.test.js",
+    "test:browser": "node scripts/offline.js && node test/browser.js",
+    "check:demo": "node cli.js demo/vendor/counter.wasm --max-gzip 40000"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4",
+    "playwright-core": "1.62.1"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zhang-JiahangH/blood-web-devtools.git"
+  },
+  "homepage": "https://github.com/Zhang-JiahangH/blood-web-devtools#readme",
+  "bugs": {
+    "url": "https://github.com/Zhang-JiahangH/blood-web-devtools/issues"
+  },
+  "dependencies": {
+    "parse5": "8.1.1"
+  }
+}
